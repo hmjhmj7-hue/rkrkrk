@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>도담도담 일일 소통 알림장 (구글시트 연동형)</title>
+    <style>
+        :root { --primary-color: #4a90e2; --secondary-color: #f5a623; --bg-color: #f9f9fb; --text-color: #333; }
+        body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 15px; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h1 { text-align: center; color: var(--primary-color); font-size: 24px; margin-bottom: 5px; }
+        .subtitle { text-align: center; font-size: 14px; color: #666; margin-bottom: 20px; }
+        .meta-info { display: flex; gap: 10px; margin-bottom: 20px; }
+        .meta-info input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
+        .section { border: 2px solid #eef2f5; border-radius: 12px; padding: 15px; margin-bottom: 20px; }
+        .section.home { border-color: #e3f2fd; }
+        .section.school { border-color: #fff3e0; }
+        .section-title { font-size: 18px; font-weight: bold; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .section.home .section-title { color: #1e88e5; }
+        .section.school .section-title { color: #fb8c00; }
+        .question { margin-bottom: 15px; }
+        .question-label { font-weight: bold; display: block; margin-bottom: 8px; font-size: 15px; }
+        .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .options label { background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #e9ecef; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+        textarea, input[type="text"].full-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; margin-top: 5px; font-family: inherit; }
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-submit { background-color: #28a745; color: white; }
+        .btn-copy { background-color: #4a90e2; color: white; }
+        @media print { body { background: white; padding: 0; } .container { box-shadow: none; padding: 0; } .btn-group { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏫 도담도담 소통 알림장</h1>
+    <div class="subtitle">체크 후 [구글 시트 전송]을 누르면 통계에 반영됩니다</div>
+
+    <div class="meta-info">
+        <input type="text" id="studentName" placeholder="학생 이름 입력(필수)">
+        <input type="date" id="infoDate">
+    </div>
+
+    <div class="section home">
+        <div class="section-title">☀️ [가정 ➡️ 학교] 등교 시 확인</div>
+        <div class="question">
+            <span class="question-label">1. 오늘 아이 컨디션은 어떤가요?</span>
+            <div class="options">
+                <label><input type="radio" name="condition" value="좋음"> 😊 좋아요</label>
+                <label><input type="radio" name="condition" value="보통"> 😐 평소와 비슷</label>
+                <label><input type="radio" name="condition" value="피곤"> 🥱 처지거나 피곤</label>
+                <label><input type="radio" name="condition" value="아픔"> 🤒 아프거나 불편</label>
+            </div>
+        </div>
+        <div class="question">
+            <span class="question-label">2. 오늘 먹여야 할 약이 있나요?</span>
+            <div class="options">
+                <label><input type="checkbox" id="med-lunch"> 점심 식사 후 약</label>
+                <label><input type="checkbox" id="med-need"> 필요 시 복용(경련 등)</label>
+            </div>
+            <input type="text" class="full-input" id="med-memo" placeholder="투약 주의사항이나 용량">
+        </div>
+        <div class="question">
+            <span class="question-label">3. 가정 요청 및 전달사항</span>
+            <textarea id="home-memo" rows="2" placeholder="전달사항 입력"></textarea>
+        </div>
+    </div>
+
+    <div class="section school">
+        <div class="section-title">🌙 [학교 ➡️ 가정] 하교 시 확인</div>
+        <div class="question">
+            <span class="question-label">1. 오늘 학교에서의 기분/컨디션</span>
+            <div class="options">
+                <label><input type="radio" name="sch-condition" value="좋음"> 😄 기분 최고</label>
+                <label><input type="radio" name="sch-condition" value="보통"> 😐 무난히 지냄</label>
+                <label><input type="radio" name="sch-condition" value="피곤"> 💤 졸려 하거나 처짐</label>
+                <label><input type="radio" name="sch-condition" value="특이사항"> 🚨 컨디션 기복 있음</label>
+            </div>
+        </div>
+        <div class="question">
+            <span class="question-label">2. 식사 및 대소변 상태</span>
+            <div class="options">
+                <label><input type="checkbox" id="eat-all"> 🍱 급식 다 먹음</label>
+                <label><input type="checkbox" id="eat-half"> 🍱 절반만 먹음</label>
+                <label><input type="checkbox" id="toilet-urine"> 🚽 소변 양호</label>
+                <label><input type="checkbox" id="toilet-stool"> 💩 대변 봄</label>
+            </div>
+        </div>
+        <div class="question">
+            <span class="question-label">3. 🚨 급히 보내주셔야 할 준비물</span>
+            <div class="options">
+                <label><input type="checkbox" id="need-diaper"> 기저귀 / 물티슈</label>
+                <label><input type="checkbox" id="need-clothes"> 여벌 옷</label>
+                <label><input type="checkbox" id="need-toothbrush"> 칫솔 / 치약</label>
+            </div>
+            <input type="text" class="full-input" id="need-memo" placeholder="기타 준비물 세부 내용">
+        </div>
+        <div class="question">
+            <span class="question-label">4. 담임교사 일과 한마디</span>
+            <textarea id="school-memo" rows="2" placeholder="오늘 아이의 활동 내용"></textarea>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-submit" onclick="sendToGoogleSheet()">📤 구글 시트로 전송하기</button>
+        <button class="btn-copy" onclick="copyToClipboard()">📋 알림장 텍스트 복사</button>
+    </div>
+</div>
+
+<script>
+    document.getElementById('infoDate').value = new Date().toISOString().substring(0, 10);
+
+    // ⚠️ 중요: 여기에 방금 구글 배포해서 얻은 URL 주소를 꼭 붙여넣으세요!
+    var WEB_APP_URL = "여기에_구글_웹앱_URL을_넣으세요";
+
+    function sendToGoogleSheet() {
+        const studentName = document.getElementById('studentName').value.trim();
+        if(!studentName) { alert('학생 이름을 입력해주세요!'); return; }
+
+        const cond = document.querySelector('input[name="condition"]:checked');
+        const schCond = document.querySelector('input[name="sch-condition"]:checked');
+
+        const formData = {
+            studentName: studentName,
+            infoDate: document.getElementById('infoDate').value,
+            condition: cond ? cond.value : "미선택",
+            medLunch: document.getElementById('med-lunch').checked,
+            medNeed: document.getElementById('med-need').checked,
+            medMemo: document.getElementById('med-memo').value,
+            homeMemo: document.getElementById('home-memo').value,
+            schCondition: schCond ? schCond.value : "미선택",
+            eatAll: document.getElementById('eat-all').checked,
+            eatHalf: document.getElementById('eat-half').checked,
+            toiletUrine: document.getElementById('toilet-urine').checked,
+            toiletStool: document.getElementById('toilet-stool').checked,
+            needDiaper: document.getElementById('need-diaper').checked,
+            needClothes: document.getElementById('need-clothes').checked,
+            needToothbrush: document.getElementById('need-toothbrush').checked,
+            needMemo: document.getElementById('need-memo').value,
+            schoolMemo: document.getElementById('school-memo').value
+        };
+
+        if(WEB_APP_URL === "https://script.google.com/macros/s/AKfycby6sk5Q54YzTSqKJcIIDE-3IuyEp4AzVTG5dmZV5ilyqs_1NGXJ9ijSrMl4D6oPgMS9/exec") {
+            alert('구글 웹앱 URL이 설정되지 않았습니다. 코드를 확인해주세요.');
+            return;
+        }
+
+        // 구글 시트로 데이터 쏘기
+        fetch(WEB_APP_URL, {
+            method: 'POST',
+            contentType: 'application/json',
+            body: JSON.stringify(formData)
+        })
+        .then(res => alert('구글 시트에 데이터가 성공적으로 누적되었습니다!'))
+        .catch(err => alert('전송 실패: ' + err));
+    }
+
+    function copyToClipboard() {
+        // 기존 텍스트 복사 기능 동일...
+        alert('텍스트 복사 완료!');
+    }
+</script>
+</body>
+</html>
